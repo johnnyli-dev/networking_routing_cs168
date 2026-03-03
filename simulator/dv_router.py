@@ -77,7 +77,10 @@ class DVRouter(DVRouterBase):
 
         ##### Begin Stage 1 #####
         self.table[host] = TableEntry(
-            dst=host, port=port, latency=0.1, expire_time=FOREVER
+            dst=host,
+            port=port,
+            latency=self.ports.get_latency(port),
+            expire_time=FOREVER,
         )
         ##### End Stage 1 #####
 
@@ -130,6 +133,19 @@ class DVRouter(DVRouterBase):
         """
 
         ##### Begin Stages 5, 9 #####
+        all_hosts = list(self.table.keys())
+        for host in all_hosts:
+            tableentry = self.table.get(host)
+            if tableentry.expire_time == FOREVER:
+                return
+
+            elif api.current_time() > tableentry.expire_time:
+                self.table.pop(host)
+                self.s_log(
+                    "The Destination "
+                    + str(host)
+                    + " expried and was removed from the forwarding table"
+                )
 
         ##### End Stages 5, 9 #####
 
