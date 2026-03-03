@@ -157,6 +157,13 @@ class DVRouter(DVRouterBase):
             if tableentry.expire_time == FOREVER:
                 return
 
+            if self.POISON_EXPIRED and api.current_time() > tableentry.expire_time:
+                curroute = self.table.get(host)
+                poison_route = TableEntry(
+                    host, curroute.port, latency=INFINITY, expire_time=self.ROUTE_TTL
+                )
+                self.table[host] = poison_route
+
             elif api.current_time() > tableentry.expire_time:
                 self.table.pop(host)
                 self.s_log(
