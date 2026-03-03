@@ -120,9 +120,14 @@ class DVRouter(DVRouterBase):
         """
 
         ##### Begin Stages 3, 6, 7, 8, 10 #####
-        for tableentry in self.table.values():
+        for dest, tableentry in self.table.items():
+            packet_origin = tableentry.port
             for port in self.ports.get_all_ports():
-                self.send_route(port, tableentry.dst, tableentry.latency)
+                if self.SPLIT_HORIZON:
+                    if port != packet_origin:
+                        self.send_route(port, dest, tableentry.latency)
+                else:
+                    self.send_route(port, dest, tableentry.latency)
 
         ##### End Stages 3, 6, 7, 8, 10 #####
 
