@@ -122,19 +122,25 @@ class DVRouter(DVRouterBase):
         ##### Begin Stages 3, 6, 7, 8, 10 #####
         for dest, tableentry in self.table.items():
             packet_origin = tableentry.port
+
+            advertised_latency = tableentry.latency
+
+            if advertised_latency > INFINITY:
+                advertised_latency = INFINITY
+
             for port in self.ports.get_all_ports():
                 if self.SPLIT_HORIZON:
                     if port != packet_origin:
-                        self.send_route(port, dest, tableentry.latency)
+                        self.send_route(port, dest, advertised_latency)
 
                 elif self.POISON_REVERSE:
                     if port == packet_origin:
                         self.send_route(port, dest, INFINITY)
                     else:
-                        self.send_route(port, dest, tableentry.latency)
+                        self.send_route(port, dest, advertised_latency)
 
                 else:
-                    self.send_route(port, dest, tableentry.latency)
+                    self.send_route(port, dest, advertised_latency)
 
         ##### End Stages 3, 6, 7, 8, 10 #####
 
