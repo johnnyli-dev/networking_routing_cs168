@@ -126,6 +126,13 @@ class DVRouter(DVRouterBase):
                 if self.SPLIT_HORIZON:
                     if port != packet_origin:
                         self.send_route(port, dest, tableentry.latency)
+
+                elif self.POISON_REVERSE:
+                    if port == packet_origin:
+                        self.send_route(port, dest, INFINITY)
+                    else:
+                        self.send_route(port, dest, tableentry.latency)
+
                 else:
                     self.send_route(port, dest, tableentry.latency)
 
